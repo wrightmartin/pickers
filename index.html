@@ -1,210 +1,106 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>iOS Picker Playground</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>iOS Picker Demo</title>
   <style>
-    body { font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; padding: 16px; background: #f6f6f6; }
-    h1 { font-size: 18px; margin: 0 0 12px; }
-    .grid { display: grid; gap: 12px; grid-template-columns: 1fr; }
-    .card { background: white; border-radius: 14px; padding: 14px; box-shadow: 0 1px 2px rgba(0,0,0,.08); }
-    .btn { width: 100%; padding: 12px 14px; border-radius: 12px; border: 1px solid #ddd; background: #fff; font-weight: 600; }
-    .btn-primary { background: #111827; color: #fff; border-color: #111827; }
-    .row { display: flex; gap: 10px; }
-    .row .btn { flex: 1; }
-    .muted { color: #6b7280; font-size: 12px; margin-top: 8px; line-height: 1.3; }
-    textarea { width: 100%; min-height: 90px; padding: 10px; border-radius: 12px; border: 1px solid #ddd; }
-    audio { width: 100%; margin-top: 10px; }
-    .small { font-size: 12px; }
-    .sep { height: 1px; background: #eee; margin: 12px 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
+      background: #f2f2f7;
+      margin: 0;
+      padding: 24px;
+    }
+
+    h1 {
+      font-size: 24px;
+      margin-bottom: 24px;
+    }
+
+    .button {
+      display: block;
+      width: 100%;
+      padding: 16px;
+      margin-bottom: 16px;
+      font-size: 17px;
+      border-radius: 12px;
+      border: none;
+      background: white;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.08);
+      text-align: left;
+    }
+
+    .button:active {
+      background: #e5e5ea;
+    }
+
+    .files-list {
+      margin-top: 24px;
+      font-size: 14px;
+      color: #333;
+    }
+
+    .file-item {
+      padding: 8px 0;
+      border-bottom: 1px solid #ddd;
+    }
+
+    input[type="file"] {
+      display: none;
+    }
   </style>
 </head>
 <body>
-  <h1>Picker Playground (iPhone)</h1>
 
-  <div class="grid">
-    <!-- PHOTO -->
-    <div class="card">
-      <button class="btn btn-primary" id="photoMenuBtn">Photo</button>
+  <h1>Native Upload Picker Demo</h1>
 
-      <div class="sep"></div>
-      <div class="row">
-        <button class="btn" id="pickPhotoBtn">Photo Library</button>
-        <button class="btn" id="takePhotoBtn">Take photo</button>
-      </div>
+  <button class="button" onclick="photoLibrary.click()">
+    📷 Choose from Photo Library
+  </button>
 
-      <input id="pickPhoto" type="file" accept="image/*" style="display:none" />
-      <input id="takePhoto" type="file" accept="image/*" capture="environment" style="display:none" />
+  <button class="button" onclick="takePhoto.click()">
+    📸 Take Photo
+  </button>
 
-      <div class="muted">
-        Uses native iOS photo picker / camera capture. (Safari decides the exact UI.)
-      </div>
-    </div>
+  <button class="button" onclick="voiceNote.click()">
+    🎤 Upload Voice Note
+  </button>
 
-    <!-- FILES -->
-    <div class="card">
-      <button class="btn btn-primary" id="filesBtn">Files</button>
-      <input id="pickFile" type="file" style="display:none" />
-      <div class="muted">
-        Opens the iOS Files picker. You can allow multiple by adding the <span class="small">multiple</span> attribute.
-      </div>
-    </div>
+  <button class="button" onclick="anyFile.click()">
+    📄 Attach Files (any type)
+  </button>
 
-    <!-- VOICE NOTE -->
-    <div class="card">
-      <button class="btn btn-primary" id="voiceBtn">Voice note</button>
+  <!-- Hidden inputs -->
 
-      <div class="sep"></div>
-      <div class="row">
-        <button class="btn" id="startRecBtn" disabled>Start</button>
-        <button class="btn" id="stopRecBtn" disabled>Stop</button>
-      </div>
+  <input id="photoLibrary" type="file" accept="image/*" multiple />
+  <input id="takePhoto" type="file" accept="image/*" capture="environment" />
+  <input id="voiceNote" type="file" accept="audio/*" />
+  <input id="anyFile" type="file" multiple />
 
-      <audio id="playback" controls style="display:none"></audio>
-      <a id="downloadLink" class="btn" style="display:none; margin-top:10px; text-align:center; text-decoration:none;" download>
-        Download recording
-      </a>
-
-      <div class="muted">
-        Web can’t open the iOS Voice Memos UI directly, but this triggers mic permission and records audio.
-        Requires HTTPS.
-      </div>
-    </div>
-
-    <!-- NOTES -->
-    <div class="card">
-      <button class="btn btn-primary" id="notesBtn">Notes</button>
-      <div class="sep"></div>
-      <textarea id="noteText" placeholder="Type a quick note…"></textarea>
-      <div class="row" style="margin-top:10px;">
-        <button class="btn" id="copyBtn">Copy</button>
-        <button class="btn" id="shareBtn">Share</button>
-      </div>
-      <div class="muted">
-        There isn’t a system “Notes picker”. This gives quick capture plus iOS share sheet (often includes Notes).
-      </div>
-    </div>
-  </div>
-
-  <!-- Simple Action Sheet-ish menu using the native <select> -->
-  <select id="photoAction" style="position:fixed; left:-9999px; top:-9999px;">
-    <option value="">Choose…</option>
-    <option value="library">Photo Library</option>
-    <option value="camera">Take photo</option>
-    <option value="files">Choose files</option>
-  </select>
+  <div class="files-list" id="filesList"></div>
 
   <script>
-    // PHOTO
-    const photoMenuBtn = document.getElementById('photoMenuBtn');
-    const photoAction = document.getElementById('photoAction');
-    const pickPhotoBtn = document.getElementById('pickPhotoBtn');
-    const takePhotoBtn = document.getElementById('takePhotoBtn');
-    const pickPhoto = document.getElementById('pickPhoto');
-    const takePhoto = document.getElementById('takePhoto');
+    const inputs = [
+      document.getElementById("photoLibrary"),
+      document.getElementById("takePhoto"),
+      document.getElementById("voiceNote"),
+      document.getElementById("anyFile")
+    ];
 
-    photoMenuBtn.addEventListener('click', () => {
-      // This will show the iOS picker UI for selects (close enough to an action sheet for a throwaway page)
-      photoAction.focus();
-      photoAction.click();
-    });
+    const filesList = document.getElementById("filesList");
 
-    photoAction.addEventListener('change', () => {
-      if (photoAction.value === 'library') pickPhoto.click();
-      if (photoAction.value === 'camera') takePhoto.click();
-      if (photoAction.value === 'files') document.getElementById('pickFile').click();
-      photoAction.value = '';
-    });
-
-    pickPhotoBtn.addEventListener('click', () => pickPhoto.click());
-    takePhotoBtn.addEventListener('click', () => takePhoto.click());
-
-    // FILES
-    const filesBtn = document.getElementById('filesBtn');
-    const pickFile = document.getElementById('pickFile');
-    filesBtn.addEventListener('click', () => pickFile.click());
-
-    // VOICE NOTE (MediaRecorder)
-    const voiceBtn = document.getElementById('voiceBtn');
-    const startBtn = document.getElementById('startRecBtn');
-    const stopBtn = document.getElementById('stopRecBtn');
-    const playback = document.getElementById('playback');
-    const downloadLink = document.getElementById('downloadLink');
-
-    let mediaRecorder;
-    let chunks = [];
-    let stream;
-
-    async function initMic() {
-      stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      mediaRecorder = new MediaRecorder(stream);
-      mediaRecorder.ondataavailable = e => chunks.push(e.data);
-      mediaRecorder.onstop = () => {
-        const blob = new Blob(chunks, { type: mediaRecorder.mimeType });
-        chunks = [];
-        const url = URL.createObjectURL(blob);
-        playback.src = url;
-        playback.style.display = 'block';
-        downloadLink.href = url;
-        downloadLink.download = `voice-note-${Date.now()}.webm`;
-        downloadLink.style.display = 'block';
-      };
-      startBtn.disabled = false;
-      stopBtn.disabled = true;
-    }
-
-    voiceBtn.addEventListener('click', async () => {
-      try {
-        if (!mediaRecorder) await initMic();
-        // don’t auto-start; let them hit Start
-      } catch (e) {
-        alert('Mic permission failed. This needs HTTPS and permission enabled in Safari settings.');
-      }
-    });
-
-    startBtn.addEventListener('click', () => {
-      downloadLink.style.display = 'none';
-      playback.style.display = 'none';
-      mediaRecorder.start();
-      startBtn.disabled = true;
-      stopBtn.disabled = false;
-    });
-
-    stopBtn.addEventListener('click', () => {
-      mediaRecorder.stop();
-      startBtn.disabled = false;
-      stopBtn.disabled = true;
-    });
-
-    // NOTES (capture + share)
-    const notesBtn = document.getElementById('notesBtn');
-    const noteText = document.getElementById('noteText');
-    const copyBtn = document.getElementById('copyBtn');
-    const shareBtn = document.getElementById('shareBtn');
-
-    notesBtn.addEventListener('click', () => noteText.focus());
-
-    copyBtn.addEventListener('click', async () => {
-      try {
-        await navigator.clipboard.writeText(noteText.value || '');
-        copyBtn.textContent = 'Copied';
-        setTimeout(() => copyBtn.textContent = 'Copy', 1200);
-      } catch {
-        alert('Copy failed (Safari sometimes blocks clipboard without a gesture).');
-      }
-    });
-
-    shareBtn.addEventListener('click', async () => {
-      const text = noteText.value || '';
-      if (navigator.share) {
-        try {
-          await navigator.share({ text, title: 'Case note' });
-        } catch {}
-      } else {
-        alert('Share not available in this browser.');
-      }
+    inputs.forEach(input => {
+      input.addEventListener("change", (event) => {
+        const files = event.target.files;
+        for (let i = 0; i < files.length; i++) {
+          const div = document.createElement("div");
+          div.className = "file-item";
+          div.textContent = `Selected: ${files[i].name}`;
+          filesList.appendChild(div);
+        }
+      });
     });
   </script>
+
 </body>
 </html>
